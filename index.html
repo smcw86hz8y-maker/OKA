@@ -1,62 +1,124 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>لعبة البر - جيب</title>
+<title>تطعيس - كراج التعديل</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#d9a55a;font-family:Arial;overflow:hidden;height:100vh}
-#game{position:relative;width:100%;height:100vh;overflow:hidden;background:#e8b36a}
-#road{position:absolute;left:50%;top:-200%;width:220px;height:400%;transform:translateX(-50%);background:#8a6a4a;border-left:4px dashed #fff;border-right:4px dashed #fff}
-#car{position:absolute;left:50%;top:55%;width:90px;height:170px;transform:translate(-50%,-50%);z-index:5}
-#carBody{width:100%;height:100%;background:#e8e0d0;border-radius:28px 28px 12px 12px;position:relative;box-shadow:0 10px 20px rgba(0,0,0,.4);border:3px solid #333}
-#wind{position:absolute;top:28px;left:10px;right:10px;height:32px;background:#9fd8ff;border-radius:10px;border:2px solid #333}
-#wind2{position:absolute;top:95px;left:10px;right:10px;height:25px;background:#222;border-radius:8px}
-#light{position:absolute;top:4px;left:12px;right:12px;display:flex;justify-content:space-between}
-#light div{width:18px;height:10px;background:#ffeb3b;border-radius:50%;border:1px solid #333}
-#plate{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#fff;padding:2px 8px;font-size:11px;font-weight:bold;border:1px solid #000}
-#hud{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;padding:10px 14px;border-radius:12px;text-align:center;z-index:10}
-#hud b{font-size:28px}
-#gears{position:absolute;bottom:90px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:10}
-#gears button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#222;color:#fff;font-weight:bold;font-size:16px}
-#gears button.on{background:#ff5722}
-#wheel{position:absolute;bottom:18px;left:15px;width:130px;height:130px;border-radius:50%;background:#111;border:6px solid #444;display:flex;align-items:center;justify-content:center;z-index:10}
-#wheelInner{width:70px;height:70px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
-#pedals{position:absolute;bottom:18px;right:12px;display:flex;gap:10px;align-items:flex-end;z-index:10}
-.pedal{width:70px;border-radius:14px;text-align:center;color:#fff;font-weight:bold;padding:16px 0}
-#gas{background:#2e7d32;height:140px}
-#brake{background:#c62828;height:100px}
-#map{position:absolute;bottom:175px;left:12px;width:110px;height:110px;background:#fff;border-radius:50%;border:4px solid #333;overflow:hidden;z-index:10}
-#dot{position:absolute;width:14px;height:14px;background:red;border-radius:50%;left:48px;top:48px}
-#msg{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;padding:12px 18px;border-radius:12px;z-index:20}
-.cactus{position:absolute;font-size:34px;z-index:1}
+*{margin:0;padding:0;box-sizing:border-box}body{overflow:hidden;font-family:Arial;background:#000;height:100vh}
+#scene{position:fixed;inset:0}#ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+#wheelDiv{position:absolute;left:14px;top:80px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#666,#111);border:9px solid #201405;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}
+#wheelDiv span{width:60px;height:60px;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;border:3px solid #777}
+#speedo{position:absolute;right:12px;top:12px;width:145px;height:145px;background:radial-gradient(circle,#2a2a2a,#000);border:5px solid #444;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+#speedo b{font-size:44px}#speedo small{color:#ffb300;font-size:12px}
+#needle{position:absolute;width:4px;height:60px;background:#ff1744;top:10px;left:50%;transform-origin:bottom center;transform:translateX(-50%) rotate(-110deg)}
+#gear{position:absolute;left:16px;top:245px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#gear button{width:54px;height:44px;background:rgba(0,0,0,.7);color:#fff;border:2px solid #fff;border-radius:10px;font-weight:900}
+#gear button.on{background:#e53935}
+#pedals{position:absolute;bottom:14px;left:14px;display:flex;gap:12px;pointer-events:auto}
+.ped{width:92px;text-align:center;color:#fff;font-weight:900;border-radius:16px;padding:12px 0}
+#brake{background:#c62828;height:110px}#gas{background:#2e7d32;height:155px}
+#map{position:absolute;right:12px;bottom:14px;width:148px;height:112px;background:#e8d5a3;border:3px solid #333;border-radius:14px;overflow:hidden;pointer-events:auto}
+#garageBtn{position:absolute;right:12px;top:170px;pointer-events:auto;padding:11px 14px;background:#ff9800;color:#000;border:2px solid #fff;border-radius:20px;font-weight:900}
+#camBtn{position:absolute;right:12px;top:215px;pointer-events:auto;padding:10px 14px;background:#222;color:#fff;border:2px solid #fff;border-radius:20px;font-weight:bold}
+#garage{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);color:#fff;z-index:100;display:none;overflow-y:auto;padding:16px;pointer-events:auto}
+#garage h2{text-align:center;margin-bottom:12px}
+.carOpt{border:3px solid #444;border-radius:16px;padding:12px;margin-bottom:10px;text-align:center;background:#1a1a1a}
+.carOpt.on{border-color:#ff9800;background:#2a1a00}
+.row{margin:12px 0}input[type=range]{width:100%;accent-color:#ff9800}
+.colors{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.colors button{width:42px;height:42px;border-radius:50%;border:3px solid #fff}
+#closeGarage{width:100%;padding:14px;background:#4caf50;color:#fff;border:none;border-radius:12px;font-size:18px;font-weight:900;margin-top:10px}
+#msg{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);color:#fff;padding:14px 20px;border-radius:14px;text-align:center}
 </style>
 </head>
 <body>
-<div id="game">
-<div id="road"></div>
-<div id="hud">السرعة<br><b id="speed">0</b><br>كم/س</div>
-<div id="gears"><button id="gD" class="on" onclick="setGear('D')">D</button><button id="gN" onclick="setGear('N')">N</button><button id="gR" onclick="setGear('R')">R</button></div>
-<div id="map"><div id="dot"></div></div>
-<div id="car"><div id="carBody"><div id="light"><div></div><div></div></div><div id="wind"></div><div id="wind2"></div><div id="plate">جيب البر</div></div></div>
-<div id="wheel"><div id="wheelInner">◉</div></div>
-<div id="pedals"><div class="pedal" id="brake">فرامل</div><div class="pedal" id="gas">بنزين</div></div>
-<div id="msg">اضغط بنزين عشان تمشي 🚙</div>
+<div id="scene"></div>
+<div id="ui">
+<div id="wheelDiv"><span>◉</span></div>
+<div id="speedo"><div id="needle"></div><b id="sp">0</b><small>كم / ساعة</small><div>D1</div></div>
+<button id="garageBtn" onclick="openGarage()">🏁 الكراج - عدّل سيارتك</button>
+<button id="camBtn" onclick="toggleCam()">📷 كاميرا</button>
+<div id="gear"><button onclick="setGear('R',this)">R</button><button onclick="setGear('N',this)">N</button><button class="on" onclick="setGear('D',this)">D</button><button onclick="setGear('M',this)">M</button></div>
+<div id="pedals"><div class="ped" id="brake">فرامل</div><div class="ped" id="gas">بنزين</div></div>
+<div id="map"><div style="padding:5px;font-size:11px">🗺️ ماب</div></div>
+<div id="msg">اضغط الكراج وعدّل سيارتك 🚙</div>
+<div id="garage">
+<h2>🏁 كراج التعديل</h2>
+<div class="carOpt on" onclick="selectCar('gmc',this)"><b>🛻 جمس بهبهاني 77</b><br><small>كلاسيك - صوت جهوري</small></div>
+<div class="carOpt" onclick="selectCar('lexus',this)"><b>🚙 لكزس 2024</b><br><small>فخامة - سريع</small></div>
+<div class="carOpt" onclick="selectCar('land',this)"><b>🚜 لاندكروزر</b><br><small>تطعيس - قوي</small></div>
+<div class="row"><label>🎨 لون السيارة</label><div class="colors"><button style="background:#e8dcc2" onclick="setColor(0xe8dcc2)"></button><button style="background:#fff" onclick="setColor(0xffffff)"></button><button style="background:#111" onclick="setColor(0x111111)"></button><button style="background:#c62828" onclick="setColor(0xc62828)"></button><button style="background:#ff6d00" onclick="setColor(0xff6d00)"></button><button style="background:#2196f3" onclick="setColor(0x2196f3)"></button></div></div>
+<div class="row"><label>⬆️ الترفيع: <span id="liftVal">0</span></label><input type="range" min="0" max="1.2" step="0.1" value="0" oninput="setLift(this.value)"></div>
+<div class="row"><label>🕶️ التظليل: <span id="tintVal">30%</span></label><input type="range" min="10" max="95" step="5" value="30" oninput="setTint(this.value)"></div>
+<div class="row"><label>🔊 قوة الصوت: <span id="volVal">100%</span></label><input type="range" min="0" max="200" step="10" value="100" oninput="setVol(this.value)"></div>
+<div class="row"><button onclick="toggleSound()" style="width:100%;padding:12px;background:#222;color:#fff;border:2px solid #fff;border-radius:10px;font-weight:bold" id="soundBtn">🔊 شغل الصوت</button></div>
+<button id="closeGarage" onclick="closeGarage()">✅ اطلع اطعس</button>
+</div>
 </div>
 <script>
-let speed=0,gear='D',x=0,wheelAngle=0,roadY=0,gasOn=false,brakeOn=false;
-const car=document.getElementById('car'),speedEl=document.getElementById('speed'),road=document.getElementById('road'),wheel=document.getElementById('wheel');
-function setGear(g){gear=g;document.querySelectorAll('#gears button').forEach(b=>b.classList.remove('on'));document.getElementById('g'+g).classList.add('on');}
-function bind(id,on,off){let e=document.getElementById(id);e.addEventListener('touchstart',ev=>{ev.preventDefault();on();});e.addEventListener('touchend',off);e.addEventListener('mousedown',on);e.addEventListener('mouseup',off);}
-bind('gas',()=>{gasOn=true;document.getElementById('msg').style.display='none'},()=>gasOn=false);
+let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb); scene.fog=new THREE.Fog(0x87ceeb,90,320);
+let cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,1000); cam.position.set(0,6,-11);
+let ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(innerWidth,innerHeight); ren.shadowMap.enabled=true; document.getElementById('scene').appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.85)); let sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(40,60,30); sun.castShadow=true; scene.add(sun);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600,50,50), new THREE.MeshLambertMaterial({color:0xd9a55a})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+let pos=ground.geometry.attributes.position; for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i); pos.setZ(i, Math.sin(x*0.12)*1.8+Math.cos(y*0.16)*1.8);} ground.geometry.computeVertexNormals();
+let road=new THREE.Mesh(new THREE.BoxGeometry(14,0.2,600), new THREE.MeshStandardMaterial({color:0x333333})); road.position.set(0,0.2,0); scene.add(road);
+let car=new THREE.Group(); let bodyMat=new THREE.MeshStandardMaterial({color:0xe8dcc2,roughness:0.35,metalness:0.25});
+let glassMat=new THREE.MeshStandardMaterial({color:0x0a1a2a,roughness:0.05,metalness:0.9,transparent:true,opacity:0.7});
+let bodyMesh, cabinMesh, glassMesh, wheels=[];
+function buildCar(type){
+  car.clear(); wheels=[];
+  let dark=new THREE.MeshStandardMaterial({color:0x111111}); let chrome=new THREE.MeshStandardMaterial({color:0xcccccc,metalness:0.9,roughness:0.2});
+  if(type==='gmc'){bodyMesh=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.9,5.4),bodyMat); bodyMesh.position.y=1.0; car.add(bodyMesh); cabinMesh=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.9,1.6),bodyMat); cabinMesh.position.set(0,1.9,0.8); car.add(cabinMesh); glassMesh=new THREE.Mesh(new THREE.BoxGeometry(2.05,0.6,1.4),glassMat); glassMesh.position.set(0,1.9,0.8); car.add(glassMesh);}
+  else if(type==='lexus'){bodyMesh=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.85,4.8),bodyMat); bodyMesh.position.y=0.95; car.add(bodyMesh); cabinMesh=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.8,2.8),bodyMat); cabinMesh.position.set(0,1.75,-0.2); car.add(cabinMesh); glassMesh=new THREE.Mesh(new THREE.BoxGeometry(2.15,0.6,2.6),glassMat); glassMesh.position.set(0,1.75,-0.2); car.add(glassMesh);}
+  else {bodyMesh=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.0,5.0),bodyMat); bodyMesh.position.y=1.0; car.add(bodyMesh); cabinMesh=new THREE.Mesh(new THREE.BoxGeometry(2.15,0.95,3.0),bodyMat); cabinMesh.position.set(0,1.95,-0.2); car.add(cabinMesh); glassMesh=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.65,2.8),glassMat); glassMesh.position.set(0,1.95,-0.2); car.add(glassMesh);}
+  let grill=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.45,0.1),chrome); grill.position.set(0,1.0,2.55); car.add(grill);
+  [-0.85,0.85].forEach(x=>{let l=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.28,0.1),new THREE.MeshBasicMaterial({color:0xfff9c4})); l.position.set(x,1.05,2.55); car.add(l);});
+  let wg=new THREE.CylinderGeometry(0.62,0.62,0.45,22); let wm=new THREE.MeshStandardMaterial({color:0x111111});
+  [[-1.2,1.6],[1.2,1.6],[-1.2,-1.6],[1.2,-1.6]].forEach(p=>{let w=new THREE.Mesh(wg,wm); w.rotation.z=Math.PI/2; w.position.set(p[0],0.62,p[1]); car.add(w); wheels.push(w);});
+  let dash=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.6,0.6),dark); dash.position.set(0,1.85,1.2); car.add(dash);
+  let steering=new THREE.Group(); let rim=new THREE.Mesh(new THREE.TorusGeometry(0.35,0.05,10,24),dark); steering.add(rim); steering.position.set(-0.6,1.7,1.0); steering.rotation.x=-0.4; car.add(steering); car.userData.steering=steering; scene.add(car);
+}
+buildCar('gmc');
+let lift=0, tint=30, vol=1, curCar='gmc';
+function openGarage(){document.getElementById('garage').style.display='block'}
+function closeGarage(){document.getElementById('garage').style.display='none'; document.getElementById('msg').style.display='none'}
+function selectCar(t,el){curCar=t; document.querySelectorAll('.carOpt').forEach(e=>e.classList.remove('on')); el.classList.add('on'); let col=bodyMat.color.getHex(); buildCar(t); bodyMat.color.setHex(col); setLift(lift); setTint(tint); }
+function setColor(c){bodyMat.color.setHex(c)}
+function setLift(v){lift=parseFloat(v); document.getElementById('liftVal').textContent=v; car.position.y=lift*0.5;}
+function setTint(v){tint=parseFloat(v); document.getElementById('tintVal').textContent=v+'%'; glassMat.opacity=v/100;}
+function setVol(v){vol=parseFloat(v)/100; document.getElementById('volVal').textContent=v+'%';}
+let audioCtx=null, osc=null, osc2=null, gainNode=null, soundOn=false;
+function toggleSound(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)(); osc=audioCtx.createOscillator(); osc2=audioCtx.createOscillator(); gainNode=audioCtx.createGain(); osc.type='sawtooth'; osc2.type='square'; osc.frequency.value=60; osc2.frequency.value=30; gainNode.gain.value=0; osc.connect(gainNode); osc2.connect(gainNode); gainNode.connect(audioCtx.destination); osc.start(); osc2.start();} soundOn=!soundOn; document.getElementById('soundBtn').textContent=soundOn?'🔇 طف الصوت':'🔊 شغل الصوت'; if(!soundOn) gainNode.gain.value=0;}
+let speed=0,gear='D',angle=0,gasOn=false,brakeOn=false,inside=false;
+function toggleCam(){inside=!inside}
+function setGear(g,btn){gear=g;document.querySelectorAll('#gear button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+function bind(id,on,off){let e=document.getElementById(id);e.addEventListener('touchstart',ev=>{ev.preventDefault();on()});e.addEventListener('touchend',off);e.addEventListener('mousedown',on);e.addEventListener('mouseup',off)}
+bind('gas',()=>{gasOn=true;document.getElementById('msg').style.display='none'; if(!audioCtx) toggleSound();},()=>gasOn=false);
 bind('brake',()=>brakeOn=true,()=>brakeOn=false);
-let dragging=false,lastX=0;
-wheel.addEventListener('touchstart',e=>{dragging=true;lastX=e.touches[0].clientX});
-wheel.addEventListener('touchmove',e=>{if(!dragging)return;let cur=e.touches[0].clientX;let d=cur-lastX;lastX=cur;wheelAngle+=d*1.2;wheelAngle=Math.max(-180,Math.min(180,wheelAngle));wheel.style.transform=`rotate(${wheelAngle}deg)`});
-wheel.addEventListener('touchend',()=>{dragging=false;wheelAngle*=0.6;wheel.style.transform=`rotate(${wheelAngle}deg)`});
-setInterval(()=>{if(gasOn&&gear==='D')speed+=1.5;if(gasOn&&gear==='R')speed-=1;if(brakeOn)speed*=0.85;if(!gasOn&&!brakeOn)speed*=0.99;speed=Math.max(-30,Math.min(140,speed));if(gear==='N')speed*=0.98;x+=wheelAngle*0.02*(speed/40);x=Math.max(-130,Math.min(130,x));car.style.left=`calc(50% + ${x}px)`;car.style.transform=`translate(-50%,-50%) rotate(${wheelAngle*0.15}deg)`;roadY+=speed*0.8;road.style.top=`${-200+(roadY%100)}%`;speedEl.textContent=Math.abs(Math.round(speed));},30);
-for(let i=0;i<8;i++){let d=document.createElement('div');d.className='cactus';d.textContent='🌵';d.style.left=Math.random()*90+'%';d.style.top=Math.random()*100+'%';document.getElementById('game').appendChild(d);}
+let wheelEl=document.getElementById('wheelDiv'),drag=false,lastX=0;
+wheelEl.addEventListener('touchstart',e=>{drag=true;lastX=e.touches[0].clientX});
+wheelEl.addEventListener('touchmove',e=>{if(!drag)return;let c=e.touches[0].clientX;angle+=(c-lastX)*0.02;lastX=c;angle=Math.max(-1,Math.min(1,angle));wheelEl.style.transform=`rotate(${angle*150}deg)`});
+wheelEl.addEventListener('touchend',()=>drag=false);
+function animate(){requestAnimationFrame(animate);
+let maxSpeed=curCar==='lexus'?48:curCar==='gmc'?34:40;
+if(gasOn&&gear==='D')speed+=0.3; if(gasOn&&gear==='R')speed-=0.22; if(brakeOn)speed*=0.92; if(!gasOn)speed*=0.995; speed=Math.max(-16,Math.min(maxSpeed,speed));
+if(!drag)angle*=0.94; if(car.userData.steering) car.userData.steering.rotation.z=-angle*1.2;
+car.rotation.y-=angle*speed*0.0022;
+let dir=new THREE.Vector3(0,0,1).applyQuaternion(car.quaternion);
+car.position.addScaledVector(dir,speed*0.085);
+car.position.x=Math.max(-290,Math.min(290,car.position.x)); car.position.z=Math.max(-290,Math.min(290,car.position.z));
+let onRoad=Math.abs(car.position.x)<7; let baseY=onRoad?0.2:Math.sin(car.position.x*0.12)*1.8+Math.cos(car.position.z*0.16)*1.8;
+car.position.y=baseY+lift*0.5; car.rotation.z=angle*0.07; wheels.forEach(w=>w.rotation.x+=speed*0.12);
+if(soundOn&&audioCtx){let f=curCar==='gmc'?45:curCar==='lexus'?70:55; osc.frequency.value=f+Math.abs(speed)*4; osc2.frequency.value=(f+Math.abs(speed)*4)/2; gainNode.gain.value=(0.1+Math.abs(speed)*0.003)*vol*2;}
+if(inside){let cp=new THREE.Vector3(-0.6,2.1,0.5).applyMatrix4(car.matrixWorld); cam.position.copy(cp); let look=new THREE.Vector3(0,1.5,10).applyMatrix4(car.matrixWorld); cam.lookAt(look);} else {cam.position.lerp(new THREE.Vector3(car.position.x-dir.x*10,car.position.y+4.8,car.position.z-dir.z*10),0.08); cam.lookAt(car.position.x,car.position.y+1,car.position.z);}
+document.getElementById('sp').textContent=Math.abs(Math.round(speed*3.6));
+document.getElementById('needle').style.transform=`translateX(-50%) rotate(${-110+Math.abs(speed)*5.2}deg)`;
+ren.render(scene,cam);} animate();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 </script>
 </body>
 </html>
