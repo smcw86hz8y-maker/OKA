@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>لعبة البر - جيب</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#d9a55a;font-family:Arial;overflow:hidden;height:100vh}
+#game{position:relative;width:100%;height:100vh;overflow:hidden;background:#e8b36a}
+#road{position:absolute;left:50%;top:-200%;width:220px;height:400%;transform:translateX(-50%);background:#8a6a4a;border-left:4px dashed #fff;border-right:4px dashed #fff}
+#car{position:absolute;left:50%;top:55%;width:90px;height:170px;transform:translate(-50%,-50%);z-index:5}
+#carBody{width:100%;height:100%;background:#e8e0d0;border-radius:28px 28px 12px 12px;position:relative;box-shadow:0 10px 20px rgba(0,0,0,.4);border:3px solid #333}
+#wind{position:absolute;top:28px;left:10px;right:10px;height:32px;background:#9fd8ff;border-radius:10px;border:2px solid #333}
+#wind2{position:absolute;top:95px;left:10px;right:10px;height:25px;background:#222;border-radius:8px}
+#light{position:absolute;top:4px;left:12px;right:12px;display:flex;justify-content:space-between}
+#light div{width:18px;height:10px;background:#ffeb3b;border-radius:50%;border:1px solid #333}
+#plate{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#fff;padding:2px 8px;font-size:11px;font-weight:bold;border:1px solid #000}
+#hud{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;padding:10px 14px;border-radius:12px;text-align:center;z-index:10}
+#hud b{font-size:28px}
+#gears{position:absolute;bottom:90px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:10}
+#gears button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#222;color:#fff;font-weight:bold;font-size:16px}
+#gears button.on{background:#ff5722}
+#wheel{position:absolute;bottom:18px;left:15px;width:130px;height:130px;border-radius:50%;background:#111;border:6px solid #444;display:flex;align-items:center;justify-content:center;z-index:10}
+#wheelInner{width:70px;height:70px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
+#pedals{position:absolute;bottom:18px;right:12px;display:flex;gap:10px;align-items:flex-end;z-index:10}
+.pedal{width:70px;border-radius:14px;text-align:center;color:#fff;font-weight:bold;padding:16px 0}
+#gas{background:#2e7d32;height:140px}
+#brake{background:#c62828;height:100px}
+#map{position:absolute;bottom:175px;left:12px;width:110px;height:110px;background:#fff;border-radius:50%;border:4px solid #333;overflow:hidden;z-index:10}
+#dot{position:absolute;width:14px;height:14px;background:red;border-radius:50%;left:48px;top:48px}
+#msg{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;padding:12px 18px;border-radius:12px;z-index:20}
+.cactus{position:absolute;font-size:34px;z-index:1}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="road"></div>
+<div id="hud">السرعة<br><b id="speed">0</b><br>كم/س</div>
+<div id="gears"><button id="gD" class="on" onclick="setGear('D')">D</button><button id="gN" onclick="setGear('N')">N</button><button id="gR" onclick="setGear('R')">R</button></div>
+<div id="map"><div id="dot"></div></div>
+<div id="car"><div id="carBody"><div id="light"><div></div><div></div></div><div id="wind"></div><div id="wind2"></div><div id="plate">جيب البر</div></div></div>
+<div id="wheel"><div id="wheelInner">◉</div></div>
+<div id="pedals"><div class="pedal" id="brake">فرامل</div><div class="pedal" id="gas">بنزين</div></div>
+<div id="msg">اضغط بنزين عشان تمشي 🚙</div>
+</div>
+<script>
+let speed=0,gear='D',x=0,wheelAngle=0,roadY=0,gasOn=false,brakeOn=false;
+const car=document.getElementById('car'),speedEl=document.getElementById('speed'),road=document.getElementById('road'),wheel=document.getElementById('wheel');
+function setGear(g){gear=g;document.querySelectorAll('#gears button').forEach(b=>b.classList.remove('on'));document.getElementById('g'+g).classList.add('on');}
+function bind(id,on,off){let e=document.getElementById(id);e.addEventListener('touchstart',ev=>{ev.preventDefault();on();});e.addEventListener('touchend',off);e.addEventListener('mousedown',on);e.addEventListener('mouseup',off);}
+bind('gas',()=>{gasOn=true;document.getElementById('msg').style.display='none'},()=>gasOn=false);
+bind('brake',()=>brakeOn=true,()=>brakeOn=false);
+let dragging=false,lastX=0;
+wheel.addEventListener('touchstart',e=>{dragging=true;lastX=e.touches[0].clientX});
+wheel.addEventListener('touchmove',e=>{if(!dragging)return;let cur=e.touches[0].clientX;let d=cur-lastX;lastX=cur;wheelAngle+=d*1.2;wheelAngle=Math.max(-180,Math.min(180,wheelAngle));wheel.style.transform=`rotate(${wheelAngle}deg)`});
+wheel.addEventListener('touchend',()=>{dragging=false;wheelAngle*=0.6;wheel.style.transform=`rotate(${wheelAngle}deg)`});
+setInterval(()=>{if(gasOn&&gear==='D')speed+=1.5;if(gasOn&&gear==='R')speed-=1;if(brakeOn)speed*=0.85;if(!gasOn&&!brakeOn)speed*=0.99;speed=Math.max(-30,Math.min(140,speed));if(gear==='N')speed*=0.98;x+=wheelAngle*0.02*(speed/40);x=Math.max(-130,Math.min(130,x));car.style.left=`calc(50% + ${x}px)`;car.style.transform=`translate(-50%,-50%) rotate(${wheelAngle*0.15}deg)`;roadY+=speed*0.8;road.style.top=`${-200+(roadY%100)}%`;speedEl.textContent=Math.abs(Math.round(speed));},30);
+for(let i=0;i<8;i++){let d=document.createElement('div');d.className='cactus';d.textContent='🌵';d.style.left=Math.random()*90+'%';d.style.top=Math.random()*100+'%';document.getElementById('game').appendChild(d);}
+</script>
+</body>
+</html>
